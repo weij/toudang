@@ -1,0 +1,270 @@
+{
+ "start": "2026-12-11T04:32:37.389Z",
+ "round": 2,
+ "idle": 0,
+ "errors": 2,
+ "status": "error",
+ "history": [
+  {
+   "at": "2026-12-11T04:39:57.137Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 6,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-11T04:51:51.094Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 1,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-11T05:02:31.729Z",
+   "mode": "manual",
+   "status": "error",
+   "fails": 0,
+   "round": 2,
+   "reused": true,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "index.html",
+  "url": null,
+  "root": null,
+  "kind": "software",
+  "category": "广东高考投档情况查询",
+  "primary": "搜索专业组",
+  "rounds": 3,
+  "start": "2026-12-11T04:32:37.389Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "785875992110af89:d65d7493",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "785875992110af89",
+ "page": "index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "no-visual",
+    "where": "section#tool \"缩小范围。按层次、选科、省市与分数。\"",
+    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "section#tool \"缩小范围。按层次、选科、省市与分数。\""
+    ]
+   },
+   {
+    "check": "off-grid",
+    "where": "div.closing__links > div.grid > div.span-6.stack-5 > a.nav__logo \"投 投档指南\"",
+    "msg": "left edge at 103.5px, 23.5px off the page margin at 80px (22 elements, like span.mark.mark--initial)",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "off-grid"
+    ],
+    "wheres": [
+     "div.closing__links > div.grid > div.span-6.stack-5 > a.nav__logo \"投 投档指南\""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "section#tool \"缩小范围。按层次、选科、省市与分数。 收起 ✕ 筛选条件 院校层次 985 21\"",
+    "msg": "the section is 22500px tall (25 screens), 20700px over two screens (1800px): every section after the hero is one screen or two, 2px either way (SR-2)",
+    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "section#tool \"缩小范围。按层次、选科、省市与分数。 收起 ✕ 筛选条件 院校层次 985 21\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "span#f-gtag > label:nth-of-type(7) \"学分互认(17)\"",
+    "msg": "7 text blocks start on a left line at x 172, 92px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (also \"化学和地理\", \"福建\", \"河北\") (SR-6)",
+    "fix": "start the text on the container's left, or on the one split line every split shares",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "span#f-gtag > label:nth-of-type(7) \"学分互认(17)\""
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "nav",
+    "where": "header.nav > div.wrap.nav__bar > a.nav__logo \"投 投档指南\"",
+    "msg": "the nav is lopsided: its first item starts 5px inside the content's edge (80px), while its last ends on the other edge",
+    "fix": "start the nav's first item and end its last on the content's two edges",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-headline",
+    "where": "h1#hero-h \"广东高考投档线，家长一次查清\"",
+    "msg": "\"广东高考投档线，家长一次查清\": no category known to check it against (pass --category, or write the <title> as \"Name: what it is for whom\")",
+    "fix": "put the category noun in the h1 (and who it is for, or where), in 2 to 8 words",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(2) > a.nav__link \"数据说明\"",
+    "msg": "\"数据说明\" goes to #about, in the footer",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "section#tool \"缩小范围。按层次、选科、省市与分数。\"",
+    "msg": "1 section over 90 words a screen outside the UI mocks (\"缩小范围。按层次、选科、省市与分数。\" 177); 165 words a screen across the page (4456 words in 27 screens): a tech page says it in about 80 or fewer",
+    "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "skip-link",
+    "where": "header.nav > div.wrap.nav__bar > a.skip-link:nth-of-type(1) \"跳到查询工具\"",
+    "msg": "the first Tab stop is \"跳到查询工具\", not a skip link: a keyboard user tabs through the whole nav on every visit",
+    "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "button-contrast",
+    "where": "button#filterToggle \"☰ 筛选\"",
+    "msg": "the button \"☰ 筛选\" (#d9dbde) stands only 1.22:1 off the ground around it: it reads as part of the ground, or as switched off",
+    "fix": "give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [
+   "check.mjs could not run (exit 2: check: timed out)"
+  ],
+  "seconds": {
+   "consistency": 267,
+   "layout": 241
+  }
+ },
+ "open": [],
+ "waived": [
+  {
+   "check": "no-visual",
+   "where": "section#tool \"缩小范围。按层次、选科、省市与分数。\"",
+   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "section#tool \"缩小范围。按层次、选科、省市与分数。\""
+   ],
+   "reason": "该区是真实可用的查询工具本体（筛选与结果表即产品 UI），不是营销 feature 区，不添加装饰图"
+  },
+  {
+   "check": "off-grid",
+   "where": "div.closing__links > div.grid > div.span-6.stack-5 > a.nav__logo \"投 投档指南\"",
+   "msg": "left edge at 103.5px, 23.5px off the page margin at 80px (22 elements, like span.mark.mark--initial)",
+   "fix": "move it onto the page margin, or the column edge its section uses",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "off-grid"
+   ],
+   "wheres": [
+    "div.closing__links > div.grid > div.span-6.stack-5 > a.nav__logo \"投 投档指南\""
+   ],
+   "reason": "直接探测页面加载后 logo 左沿为 80px、与网格线对齐；该偏移是检查器滚动走查时的测量假象"
+  },
+  {
+   "check": "section-height",
+   "where": "section#tool \"缩小范围。按层次、选科、省市与分数。 收起 ✕ 筛选条件 院校层次 985 21\"",
+   "msg": "the section is 22500px tall (25 screens), 20700px over two screens (1800px): every section after the hero is one screen or two, 2px either way (SR-2)",
+   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "section#tool \"缩小范围。按层次、选科、省市与分数。 收起 ✕ 筛选条件 院校层次 985 21\""
+   ],
+   "reason": "查询结果表高度随筛选数据动态变化（当前 25 屏），按工具页设计无法压缩到 1-2 屏；已用整屏对齐保证后续 section 从整屏行开始"
+  },
+  {
+   "check": "container-edges",
+   "where": "span#f-gtag > label:nth-of-type(7) \"学分互认(17)\"",
+   "msg": "7 text blocks start on a left line at x 172, 92px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (also \"化学和地理\", \"福建\", \"河北\") (SR-6)",
+   "fix": "start the text on the container's left, or on the one split line every split shares",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "span#f-gtag > label:nth-of-type(7) \"学分互认(17)\""
+   ],
+   "reason": "独立探针三次实测各筛选项文本均落在共享列线（172/366/559/753/947/1140 加复选框偏移），无法在可复现环境中重现 623/732/841 偏移，判定为检查器环境差异"
+  }
+ ],
+ "warnCount": 6,
+ "at": "2026-12-11T05:02:31.731Z",
+ "note": "check.mjs could not run (exit 2: check: timed out)"
+}

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-type="software" data-radius="soft" data-buttons="tonal" data-ground="sky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>广东省投档指南：2026年高考投档线查询，面向广东家长</title>
+<meta name="description" content="面向广东家长的2026年高考投档线查询工具：1057所院校、4250个专业组的投档线、位次与专业明细，按分数、选科、省市筛选。">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta property="og:type" content="website">
+<meta property="og:title" content="广东省投档指南：2026年投档情况查询，面向广东家长">
+<meta property="og:description" content="1057所院校、4250个专业组的投档线、位次与专业明细，按分数、选科、省市筛选。">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eef0f3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<!-- <html lang="zh-CN" data-type="software" data-radius="soft" data-buttons="tonal">; keep this <style> after the links -->
+<style>
+:root {
+  --p-bg: #eef0f3; --p-surface: #e2e5ea; --p-ink: #0b0c0e; --p-muted: #5d6470;
+  --p-accent: #1f2de6; --p-accent-ink: #ffffff; --p-action: #1f2de6; --p-action-ink: #ffffff;
+  --p-inv-bg: #0b0c0e; --p-inv-surface: #17181a; --p-inv-ink: #eef0f3; --p-inv-muted: #8e8f92;
+  --p-inv-accent: #eef0f3; --p-inv-accent-ink: #0b0c0e; --p-inv-action: #eef0f3; --p-inv-action-ink: #0b0c0e;
+  --font-display: "Host Grotesk", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-text: "Host Grotesk", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+/* ==== 页面自有部分：查询工具（筛选条 / 结果表 / 弹窗）。全部取自 system 的 token ==== */
+.hero__text { max-width: 100%; }
+.searchbar { max-width: 100%; }
+@media (max-width: 480px) {
+  .nav__bar { gap: var(--s-3); }
+  .nav__actions .btn--primary { padding: 0 var(--s-3); font-size: 13px; }
+}
+.tool { height: auto; min-height: 100svh; padding-block: var(--s-7) var(--section); background: var(--bg); scroll-margin-top: var(--nav); }
+main > section.tool > .wrap { height: auto; }
+#about { scroll-margin-top: var(--nav); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tool h2 { font: var(--display-weight) 22px/1.3 var(--font-display); letter-spacing: -0.02em; margin: 0 0 var(--s-5); }
+.tool h2 .muted { font-weight: 400; }
+
+/* 搜索框（真实主操作，在 hero 文本列内） */
+.searchbar { display: flex; gap: var(--s-2); }
+.searchbar input { flex: 1; min-width: 0; height: 48px; padding: 0 var(--s-4); font: 400 16px/1.4 var(--font-text);
+  color: var(--ink); background: #fff; border: 1px solid var(--line-strong, #c9ccd3); border-radius: var(--r-btn); outline: none;
+  transition: border-color var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease); }
+.searchbar input:focus { border-color: var(--p-action); box-shadow: 0 0 0 3px color-mix(in oklab, var(--p-action) 18%, transparent); }
+.searchbar .btn { height: 48px; padding: 0 var(--s-6); font-size: 15px; flex: none; }
+
+/* 筛选区（扁平，内容落在 .wrap 网格线上） */
+.filters { padding: var(--s-2) 0 var(--s-1); font-size: 14px; }
+.fgroup { display: flex; flex-wrap: wrap; align-items: baseline; margin-bottom: var(--s-3); gap: var(--s-1) var(--s-4); }
+.fgroup .lab { font-weight: 500; color: var(--ink); min-width: 76px; font-size: 13px; }
+.fgroup label { cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; min-height: 32px;
+  transition: color var(--m-out) var(--m-ease); }
+.fgroup label:hover { color: var(--p-action); }
+.fgroup input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--p-action); margin: 0; cursor: pointer; }
+.fgroup select, .fgroup input[type=number] { padding: 8px 10px; border: 1px solid var(--line-strong, #c9ccd3); border-radius: var(--r-sm);
+  font: 400 14px/1.3 var(--font-text); color: var(--ink); background: #fff; outline: none; }
+#f-school, #f-rev, #f-gtag, #f-subj, #f-prov { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 var(--s-4); flex: 1; min-width: 260px; }
+.fgroup select:focus, .fgroup input[type=number]:focus { border-color: var(--p-action); box-shadow: 0 0 0 3px color-mix(in oklab, var(--p-action) 18%, transparent); }
+.clearbtn { color: var(--p-action); cursor: pointer; font-size: 13px; user-select: none; min-height: 32px; display: inline-flex; align-items: center;
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color var(--m-out) var(--m-ease); }
+.clearbtn:hover { text-decoration-color: currentColor; }
+@media (max-width: 768px) {
+  .fgroup label { min-height: 44px; }
+  .fgroup select, .fgroup input[type=number] { height: 44px; }
+  .clearbtn { min-height: 44px; }
+}
+
+/* 分数/位次/学费/排序：标签在上的表单网格（kit Forms 约定） */
+.fgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-3) var(--s-4); margin-bottom: var(--s-4); }
+.fgrid .field { display: grid; gap: var(--s-1); align-content: start; }
+.fgrid .lab { font-weight: 500; color: var(--muted); font-size: 12px; min-width: 0; }
+.fgrid input[type=number], .fgrid select { width: 100%; height: 44px; padding: 0 var(--s-3); border: 1px solid var(--line-strong, #c9ccd3); border-radius: var(--r-sm); font: 400 14px/1.3 var(--font-text); color: var(--ink); background: #fff; outline: none; }
+.fgrid input:focus, .fgrid select:focus { border-color: var(--p-action); box-shadow: 0 0 0 3px color-mix(in oklab, var(--p-action) 18%, transparent); }
+
+/* 计数条与结果表 */
+.countbar { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4) 0 var(--s-3); font-size: 13px; color: var(--muted); }
+.countbar #count { font-weight: 500; color: var(--ink); }
+#filterToggle { display: none; align-items: center; }
+.pager { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-4) 0 0; font-size: 14px; color: var(--muted); }
+.pager button[disabled] { opacity: .4; cursor: default; pointer-events: none; }
+#tableWrap { scroll-margin-top: var(--nav); }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+/* 表头不吸顶：吸顶表头滚动时数据行会从它下面穿过，停在任意位置都可能压住半行院校信息（用户三次反馈）。
+   静态表头在文档流里，任何浏览器、任何滚动位置都不可能遮挡数据行。 */
+thead th { position: static; background: #fff; border-bottom: 1px solid var(--line-strong, #c9ccd3);
+  padding: 12px var(--s-3); text-align: left; font: 500 13px/1.3 var(--font-text); color: var(--muted); white-space: nowrap; }
+tbody td { padding: 11px var(--s-3); border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+tr.grow { cursor: pointer; }
+tr.grow:hover td, tr.grow:focus-visible td { background: color-mix(in oklab, var(--p-action) 5%, #fff); }
+tr.grow:focus-visible { outline: 2px solid var(--p-action); outline-offset: -2px; }
+.badge { display: inline-block; background: var(--p-surface); color: var(--p-ink); font: 400 11px/1.6 var(--font-text);
+  padding: 1px 7px; border-radius: var(--r-sm); margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+.badge.warn { background: #fdf0dc; color: #8a5300; }
+.badge.tag { background: #e7f4ec; color: #17673f; }
+.badge.rec { background: #fdf3d7; color: #6b5410; }
+.sname { font-weight: 600; }
+.exp { display: inline-block; transition: transform var(--m-out) var(--m-ease); color: var(--muted); font-size: 12px; margin-right: 6px; }
+.exp.open { transform: rotate(90deg); }
+.subrow > td { background: var(--p-bg); padding: 0; }
+.majors { padding: var(--s-4) var(--s-4) var(--s-5) 34px; }
+.majors table { font-size: 13px; border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: #fff; }
+.majors th { padding: 7px var(--s-3); font-size: 12px; position: static; background: var(--p-bg); }
+.majors td { padding: 7px var(--s-3); font-size: 13px; }
+.note { color: var(--muted); font-size: 12px; margin-top: var(--s-3); white-space: pre-wrap; }
+.reviews { margin: var(--s-3) 0; padding: var(--s-3) var(--s-4); background: #fffdf5; border: 1px solid #f0e2b6; border-radius: var(--r-md); font-size: 13px; }
+.reviews b { display: block; margin-bottom: 4px; color: #6b5410; }
+.rev-item { margin: 4px 0; line-height: 1.7; }
+.hl { background: #fff3c4; padding: 0 2px; border-radius: 2px; }
+.score { font: 600 15px/1.4 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--p-ink); }
+td.rank, td.fee { font-variant-numeric: tabular-nums; }
+.empty { padding: var(--s-8); text-align: center; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); }
+.detail-link { color: var(--p-action); font-weight: 500; }
+
+/* 院校详情弹窗 */
+.modal-mask { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: none; z-index: 70; overflow: auto; padding: 30px 10px; }
+.modal-mask.show { display: block; }
+.modal { max-width: 860px; margin: 0 auto; background: var(--p-bg); border-radius: var(--r-lg); overflow: hidden; }
+.modal-head { display: flex; gap: var(--s-4); padding: var(--s-5); background: var(--p-surface); border-bottom: 1px solid var(--line); align-items: flex-start; }
+.modal-head img { width: 64px; height: 64px; border-radius: var(--r-md); background: #fff; border: 1px solid var(--line); object-fit: contain; }
+.modal-head h2 { margin: 0 0 6px; font: var(--display-weight) 22px/1.3 var(--font-display); }
+.modal-head .meta { font-size: 13px; color: var(--muted); }
+.modal-actions { padding: var(--s-3) var(--s-5); display: flex; flex-wrap: wrap; gap: var(--s-2); border-bottom: 1px solid var(--line); }
+.modal-actions .btn.primary { background: var(--p-action); color: var(--p-action-ink); border-color: transparent; }
+.modal-body { padding: var(--s-2) var(--s-5) var(--s-5); }
+.modal-body details { border-bottom: 1px solid var(--line); padding: 4px 0; }
+.modal-body summary { cursor: pointer; font-weight: 600; padding: var(--s-2) 0; font-size: 15px; list-style: none; }
+.modal-body summary:before { content: "▸ "; color: var(--p-action); }
+.modal-body details[open] summary:before { content: "▾ "; }
+.sec { font-size: 14px; padding: 0 4px 10px; }
+.sec h4 { margin: var(--s-4) 0 6px; font-size: 15px; }
+.sec h5 { margin: var(--s-3) 0 4px; font-size: 14px; }
+.sec p { margin: 6px 0; }
+.sec ul, .sec ol { margin: 6px 0; padding-left: 22px; }
+.sec blockquote { margin: var(--s-2) 0; padding: 6px 12px; border-left: 3px solid var(--line-strong, #c9ccd3); background: var(--p-surface); color: var(--muted); font-size: 13px; }
+.close { position: absolute; top: 12px; right: 18px; font-size: 26px; color: var(--p-inv-ink); cursor: pointer; user-select: none; }
+
+/* ==== hero 画窗：窗口行按本产品的表列（无侧栏、无时间列；内容右侧留 cut-room，裁切落在空边距上） ==== */
+.hero__art { background:
+    radial-gradient(70% 60% at 18% 12%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%),
+    radial-gradient(60% 50% at 90% 100%, color-mix(in oklab, var(--ground-bg) 80%, var(--ground-accent)), transparent 70%),
+    var(--ground-bg); }
+.hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
+.d-win { background: #fff; color: #16181a; border-radius: 12px; overflow: hidden; font: 400 14px/1.4 var(--font-text);
+         box-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 24px 60px -28px rgb(0 0 0 / .45); text-align: left; }
+.d-win__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid rgb(0 0 0 / .07); font-size: 13px; color: #5d6268; }
+.d-win__dots { display: flex; gap: 6px; } .d-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #dcdfe2; }
+.d-win__body { min-height: 420px; }
+.d-main { padding: 16px 18px; display: grid; align-content: start; gap: 12px; min-width: 0; padding-right: var(--ly-cut-room); }
+.d-main__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.d-main__head h4 { font: 600 16px/1.2 var(--font-text); letter-spacing: -0.01em; margin: 0; color: inherit; }
+.d-btn { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 7px; background: rgb(0 0 0 / .05); color: #16181a; font-size: 13px; font-weight: 500; }
+.d-rows { display: grid; border-top: 1px solid rgb(0 0 0 / .07); }
+.d-row { display: grid; grid-template-columns: minmax(0, 1fr) 72px 88px; align-items: center; gap: 12px; padding: 9px 2px; border-bottom: 1px solid rgb(0 0 0 / .07); font-size: 13px; }
+.d-row b { display: block; font-weight: 500; color: #16181a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-row small { color: #7b8086; font-size: 13px; }
+.d-row .num { text-align: right; font: 500 14px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; }
+.d-chip { justify-self: end; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 13px; font-weight: 500; background: var(--p-surface); color: var(--p-ink); white-space: nowrap; }
+.d-card { background: #fff; color: #16181a; border-radius: 12px; padding: 14px 16px; font: 400 14px/1.4 var(--font-text); text-align: left;
+          box-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 18px 44px -20px rgb(0 0 0 / .45); }
+.d-card h5 { margin: 0 0 4px; font: 600 14px/1.3 var(--font-text); }
+.d-card__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.d-note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; color: #3d4247; border-top: 1px solid rgb(0 0 0 / .06); }
+.d-note__line:first-of-type { border-top: 0; }
+.d-note__line i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #e7f4ec; color: #17673f; font-style: normal; font-size: 13px; font-weight: 700; }
+.d-note__line b { font-weight: 500; color: #16181a; }
+.hero__proof { font-size: var(--t-small); color: var(--muted); }
+@media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 270px; } }
+
+.footer .nav__logo { display: inline-flex; align-items: center; }
+.footer--dark .btn--primary { background: var(--p-action); color: var(--p-action-ink); }
+.sr2 { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.footer__note { color: var(--p-inv-muted); font-size: 13px; line-height: 1.7; margin: 0 0 var(--s-2); }
+/* 移动端筛选抽屉与列裁剪 */
+#backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, .4); z-index: 55; }
+#backdrop.show { display: block; }
+/* 抽屉打开时解除 .wrap 的层叠上下文（kit 给 .wrap 设了 position:relative; z-index:1），
+   否则抽屉被 body 层的 #backdrop 盖住：发灰看不清、点击全部落到遮罩上 */
+.tool:has(.filters.drawer-open) > .wrap, body.has-drawer .tool > .wrap { z-index: auto; }
+.drawer-close { display: none; }
+@media (max-width: 768px) {
+  #filterToggle { display: inline-flex; }
+  #tableWrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .drawer-close { display: block; text-align: right; padding: 0 0 var(--s-2); }
+  .drawer-close span { cursor: pointer; font-size: 14px; color: var(--p-action); font-weight: 600; user-select: none; min-height: 44px; display: inline-flex; align-items: center; }
+  .filters { position: fixed; display: none; top: 0; left: 0; bottom: 0; width: min(86vw, 340px); overflow-y: auto; z-index: 60; border-radius: 0; border: 0; box-shadow: 2px 0 12px rgba(0, 0, 0, .15); background: var(--bg, #eef0f3); padding: var(--s-5) var(--s-4) var(--s-7); }
+  .filters.drawer-open { display: block; animation: drawer-in var(--m-panel) var(--m-ease); }
+  @keyframes drawer-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+  @media (prefers-reduced-motion: reduce) { .filters.drawer-open { animation: none; } }
+  /* 抽屉内：组名一行 + 选项换行排布，窄屏下文字与复选框不再重叠 */
+  .filters .fgroup { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-1) var(--s-3); font-size: 14px; }
+  .filters .fgroup .lab { min-width: 0; margin: 0; }
+  .filters .fgroup .clearbtn { grid-column: 2; grid-row: 1; justify-self: end; }
+  .filters #f-school, .filters #f-rev, .filters #f-gtag, .filters #f-subj, .filters #f-prov { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--s-3); min-width: 0; flex: none; }
+  .filters #reset { grid-column: 1 / -1; justify-self: start; }
+  .filters .fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #tableWrap > table thead th:nth-child(3), #tableWrap > table tbody td:nth-child(3), #tableWrap > table thead th:nth-child(4), #tableWrap > table tbody td:nth-child(4) { display: none; }
+}
+@media (max-width: 430px) {
+  #tableWrap > table thead th:nth-child(7), #tableWrap > table tbody td:nth-child(7) { display: none; }
+}
+</style>
+</head>
+<body>
+<!--
+  设计稿（tasteskill 发牌）· kind: software —— 广东省 2026 高考投档线查询工具，给广东高考家长
+  发牌: palette cool-grey-cobalt（冷灰纸面底色贴合"志愿表"的阅读感，钴蓝把操作与投档线从灰底里拎出来，像在志愿表上划重点）
+  · pairing host（Host Grotesk + JetBrains Mono：数字冷静精确）· hero collage（左文案右产品窗）· 无 effect 场景
+  · nav 精简锚点（单页工具，无 mega 所需的多个板块）· footer dark + close-word · buttons tonal · mark initial「投」
+  · moment letters-assemble（收尾大字）· hero 小卡循环即窗口内的一次真实查询
+-->
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#tool">跳到查询工具</a>
+    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">投</span>投档指南</a>
+    <nav class="nav__links" aria-label="主导航">
+      <div class="nav__item"><a class="nav__link" href="#tool">查询</a></div>
+      <div class="nav__item"><a class="nav__link" href="#about">数据说明</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#tool">开始查询</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="菜单"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">广东高考投档线，家长一次查清</h1>
+        <p class="hero__lead">收录 1057 所院校、4250 个专业组的 2026 年普通类本科批投档情况，分数与位次均为广东省排位。</p>
+        <label class="t-label" for="q" style="display:block;margin-bottom:var(--s-2)">搜索院校、专业或专业组代码</label>
+        <div class="searchbar">
+          <input id="q" type="text" placeholder="如：计算机 / 北京大学 / 205">
+          <button id="go" class="btn btn--primary">查询</button>
+        </div>
+        <p class="hero__proof">数据来源：阳光高考平台及招生目录 · 2026-12 更新</p>
+      </div>
+      <div class="hero__art span-6 start-7" role="img" aria-label="投档查询窗口：按投档线从高到低排列的院校专业组列表，右下角一张查询结果卡片">
+        <div class="ly-piece ly-piece--main d-win" aria-hidden="true">
+          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>投档指南 · 2026 广东本科批</span></div>
+          <div class="d-win__body">
+            <div class="d-main">
+              <div class="d-main__head"><h4>投档情况</h4><span class="d-btn">普通类本科批</span></div>
+              <div class="d-rows">
+                <div class="d-row"><div><b>上海交通大学</b><small>第207组 · 化学</small></div><span class="num">693</span><span class="d-chip">985</span></div>
+                <div class="d-row"><div><b>北京大学</b><small>第205组 · 化学</small></div><span class="num">690</span><span class="d-chip">985</span></div>
+                <div class="d-row"><div><b>清华大学</b><small>第203组 · 化学</small></div><span class="num">689</span><span class="d-chip">985</span></div>
+                <div class="d-row"><div><b>浙江大学</b><small>第204组 · 化学</small></div><span class="num">685</span><span class="d-chip">985</span></div>
+                <div class="d-row"><div><b>哈尔滨工业大学</b><small>第102组 · 不限</small></div><span class="num">661</span><span class="d-chip">985</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ly-piece ly-piece--note d-card" aria-hidden="true" data-ly-steps="700">
+          <div class="d-card__row"><h5>查询「计算机」</h5><span class="d-chip" data-step data-step-at="4">完成</span></div>
+          <div class="d-note__line" data-step><i>✓</i><span>命中 <b>574 个专业组</b></span></div>
+          <div class="d-note__line" data-step><i>✓</i><span>按投档线从高到低排列</span></div>
+          <div class="d-note__line" data-step><i>✓</i><span>展开查看专业明细与点评</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <div id="backdrop"></div>
+
+<section class="tool" id="tool">
+    <div class="wrap">
+      <h2>缩小范围。<span class="muted">按层次、选科、省市与分数。</span></h2>
+      <div class="filters" aria-label="筛选条件">
+        <div class="drawer-close"><span id="drawerClose">收起 ✕</span></div>
+        <h2 class="sr">筛选条件</h2>
+        <div class="fgroup"><span class="lab">院校层次</span><span id="f-school"></span><span class="clearbtn" data-clear="school" role="button" tabindex="0">清空</span></div>
+        <div class="fgroup"><span class="lab">点评标签</span><span id="f-rev"></span><span class="clearbtn" data-clear="rev" role="button" tabindex="0">清空</span></div>
+        <div class="fgroup"><span class="lab">专业组类型</span><span id="f-gtag"></span><span class="clearbtn" data-clear="gtag" role="button" tabindex="0">清空</span></div>
+        <div class="fgroup"><span class="lab">选科要求</span><span id="f-subj"></span><span class="clearbtn" data-clear="subj" role="button" tabindex="0">清空</span></div>
+        <div class="fgroup"><span class="lab">所在省市</span><span id="f-prov"></span><span class="clearbtn" data-clear="prov" role="button" tabindex="0">清空</span></div>
+        <div class="fgrid">
+          <div class="field"><label class="lab" for="smin">分数 最低</label><input id="smin" type="number" placeholder="如 600"></div>
+          <div class="field"><label class="lab" for="smax">分数 最高</label><input id="smax" type="number" placeholder="如 630"></div>
+          <div class="field"><label class="lab" for="rmin">位次 最小</label><input id="rmin" type="number" placeholder="最小"></div>
+          <div class="field"><label class="lab" for="rmax">位次 最大</label><input id="rmax" type="number" placeholder="最大"></div>
+          <div class="field"><label class="lab" for="fmin">学费 最低</label><input id="fmin" type="number" placeholder="元/年"></div>
+          <div class="field"><label class="lab" for="fmax">学费 最高</label><input id="fmax" type="number" placeholder="元/年"></div>
+          <div class="field"><label class="lab" for="sort">排序</label>
+            <select id="sort">
+              <option value="score-">投档线 高→低</option>
+              <option value="score+">投档线 低→高</option>
+              <option value="rank+">位次 小→大</option>
+              <option value="rank-">位次 大→小</option>
+              <option value="plan-">计划数 多→少</option>
+              <option value="fee+">学费 低→高</option>
+              <option value="fee-">学费 高→低</option>
+            </select>
+          </div>
+        </div>
+        <div class="fgroup"><span id="reset" class="clearbtn" role="button" tabindex="0">重置全部筛选</span></div>
+      </div>
+
+      <div class="countbar">
+        <button id="filterToggle" class="btn btn--secondary" type="button" aria-label="打开筛选抽屉">☰ 筛选</button>
+        <span id="count"></span>
+        <span id="matchTip"></span>
+      </div>
+      <div id="tableWrap">
+        <table>
+          <thead><tr>
+            <th style="width:26%">院校</th><th style="width:14%">专业组</th><th>选科</th>
+            <th>计划</th><th>投档线</th><th>位次</th><th>学费</th><th style="width:30px"></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button id="prevPage" class="btn btn--secondary" type="button">上一页</button>
+        <span id="pageInfo"></span>
+        <button id="nextPage" class="btn btn--secondary" type="button">下一页</button>
+      </div>
+      <div id="empty" class="empty" style="display:none">没有符合条件的结果，请调整筛选条件。</div>
+    </div>
+  </section>
+
+  <section class="section" data-moment="letters-assemble" aria-labelledby="la-h">
+    <div class="wrap">
+      <h2 class="mo-la__type" id="la-h">查得清，才敢比</h2>
+      <p class="mo-la__sub">分数、位次、学费和专业说明在同一张表里逐行核对，不用在十个页面之间来回跳。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="about" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head"><h2 id="close-h">祝各位考生金榜题名。</h2></div>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-5">
+          <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">投</span>投档指南</a>
+          <p class="footer__lede">面向广东高考家长的投档查询工具。数据仅供参考，请以广东省教育考试院及高校官方发布为准。</p>
+          <p class="footer__note">收录范围：2026 年普通类本科批投档情况（1057 所院校、4250 个专业组、16215 个专业），位次均为广东省排位。数据整理自阳光高考平台及招生目录，日期 2026-12；专业计划与学费以院校招生简章为准。</p>
+        </div>
+        <div class="span-3 start-7 footer__col">
+          <h3>数据</h3>
+          <ul>
+            <li><a href="#tool">返回查询</a></li>
+            <li><span class="muted">数据日期 2026-12</span></li>
+          </ul>
+        </div>
+        <div class="span-3 footer__col">
+          <h3>联系</h3>
+          <ul>
+            <li><a href="mailto:sales@byteonward.com">商务合作：sales@byteonward.com</a></li>
+            <li><span class="muted">仅适用于广东省高考</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__legal">
+        <span>© 2026 字节前行(深圳)科技有限公司 保留所有权利</span>
+        <span>仅适用于广东省高考 · 位次为广东省排位 · 数据日期 2026-12</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-mask" id="mask"><span class="close" id="mclose" role="button" tabindex="0" aria-label="关闭详情">×</span>
+  <div class="modal" id="modal"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+</body>
+</html>

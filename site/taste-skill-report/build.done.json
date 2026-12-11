@@ -1,0 +1,11 @@
+{
+ "page": "index.html",
+ "url": null,
+ "root": null,
+ "kind": "software",
+ "category": "广东高考投档情况查询",
+ "primary": "搜索专业组",
+ "rounds": 3,
+ "start": "2026-12-11T03:59:27.642Z",
+ "by": "gate.mjs --start"
+}

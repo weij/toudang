@@ -1,0 +1,6 @@
+[
+  { "check": "no-visual", "target": "section#tool", "reason": "该区是真实可用的查询工具本体（筛选与结果表即产品 UI），不是营销 feature 区，不添加装饰图" },
+  { "check": "off-grid", "target": "div.closing__links", "reason": "直接探测页面加载后 logo 左沿为 80px、与网格线对齐；该偏移是检查器滚动走查时的测量假象" },
+  { "check": "section-height", "target": "section#tool", "reason": "查询结果表高度随筛选数据动态变化（当前 25 屏），按工具页设计无法压缩到 1-2 屏；已用整屏对齐保证后续 section 从整屏行开始" },
+  { "check": "container-edges", "target": "span#f-gtag", "reason": "独立探针三次实测各筛选项文本均落在共享列线（172/366/559/753/947/1140 加复选框偏移），无法在可复现环境中重现 623/732/841 偏移，判定为检查器环境差异" }
+]

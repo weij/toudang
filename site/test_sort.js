@@ -1,0 +1,155 @@
+// 排序/筛选自动化验证:node site/test_sort.js
+"use strict";
+const fs = require("fs");
+
+// ---- mock DOM/window ----
+function el() {
+  return {
+    style: {}, textContent: "", innerHTML: "", className: "", value: "",
+    min: "", max: "", dataset: {},
+    classList: { add() {}, remove() {}, contains() { return false; } },
+    addEventListener() {}, onclick: null, onchange: null,
+    appendChild() {}, setAttribute() {}, querySelectorAll() { return []; }
+  };
+}
+const elements = {};
+global.window = { __EXPORT_TEST__: true };
+global.document = {
+  getElementById(id) { return (elements[id] = elements[id] || el()); },
+  querySelector() { return el(); },
+  querySelectorAll() { return []; },
+  createElement() { return el(); },
+  createTextNode() { return {}; },
+  body: { appendChild() {} }
+};
+
+require("./public/data.js");
+const D = window.SITE_DATA;
+require("./public/app.js");
+const T = window.__TEST__;
+if (!T) { console.error("FATAL: __TEST__ hook missing"); process.exit(1); }
+
+let pass = 0, fail = 0;
+function ok(cond, msg) {
+  if (cond) { pass++; }
+  else { fail++; console.error("  FAIL:", msg); }
+}
+function fresh(extra) {
+  return Object.assign({ q: "", school: {}, gtag: {}, subj: {}, prov: {}, rev: {},
+    smin: "", smax: "", rmin: "", rmax: "", fmin: "", fmax: "", sort: "score-", open: {} }, extra);
+}
+function run(st) { T.setState(st); return T.filtered(); }
+
+const num = v => (v == null ? null : Number(v));
+
+// ---- T1: 分数 600-630 + 投档线低->高 ----
+console.log("T1: score range 600-630 + sort score+");
+{
+  const list = run(fresh({ smin: "600", smax: "630", sort: "score+" }));
+  ok(list.length > 0, "T1 result should not be empty");
+  ok(list.every(g => g.score >= 600 && g.score <= 630), "T1 all scores within [600,630]");
+  let sorted = true;
+  for (let i = 1; i < list.length; i++) {
+    if (list[i].score < list[i - 1].score) { sorted = false; break; }
+  }
+  ok(sorted, "T1 scores ascending, got first few: " + list.slice(0, 5).map(g => g.score).join(","));
+  const groupFail = [];
+  for (let i = 1; i < list.length; i++) {
+    if (list[i].score !== list[i - 1].score) continue;
+    const a = list[i - 1].rank, b = list[i].rank;
+    if (a != null && b != null && b < a) groupFail.push(`${list[i].s}|${list[i].g}`);
+  }
+  ok(groupFail.length === 0, "T1 same-score groups ranked ascending " + groupFail.slice(0, 3));
+}
+
+// ---- T2: 七种排序独立验证 ----
+console.log("T2: each sort option standalone");
+const KEYFN = {
+  score: g => num(g.score),
+  rank: g => num(g.rank),
+  plan: g => num(g.plan) || 0,
+  fee: g => num(g.fee)
+};
+for (const sort of ["score+", "score-", "rank+", "rank-", "plan-", "fee+", "fee-"]) {
+  const m = /^([a-z]+)([+-]?)$/.exec(sort);
+  const key = m[1], asc = m[2] === "+";
+  const f = KEYFN[key];
+  const list = run(fresh({ sort }));
+  ok(list.length > 0, `T2 ${sort} non-empty`);
+  // null 必须全部在末尾
+  let nullSeen = false, nullOrderOk = true;
+  for (const g of list) {
+    const v = f(g);
+    if (v == null) nullSeen = true;
+    else if (nullSeen) { nullOrderOk = false; }
+  }
+  ok(nullOrderOk, `T2 ${sort} null values last`);
+  // 有值部分方向正确;相同值内 rank 升序
+  let dirOk = true, rankOk = true, prev = null;
+  for (const g of list) {
+    const v = f(g);
+    if (v == null) continue;
+    if (prev && v !== prev.v) {
+      if (asc ? v < prev.v : v > prev.v) { dirOk = false; break; }
+    }
+    if (prev && v === prev.v && prev.rank != null && g.rank != null && g.rank < prev.rank) {
+      rankOk = false;
+    }
+    prev = { v, rank: g.rank };
+  }
+  ok(dirOk, `T2 ${sort} value direction (${asc ? "asc" : "desc"})`);
+  ok(rankOk, `T2 ${sort} secondary rank ascending on ties`);
+}
+
+// ---- T3: 复合条件(211 + 实际subj值 + 实际省 + 分数区间)下升序 ----
+console.log("T3: composite filters + ascending sorts");
+{
+  const subjVals = {};
+  D.groups.forEach(g => { if (g.subj) subjVals[g.subj] = 1; });
+  const subjPick = Object.keys(subjVals).find(s => s.indexOf("物理") >= 0) || Object.keys(subjVals)[0];
+  const provs = {};
+  D.schools.forEach(s => { if (s.p) provs[s.p] = 1; });
+  const provPick = Object.keys(provs).find(p => p.indexOf("广东") >= 0) || Object.keys(provs)[0];
+  const schoolByCode = {};
+  D.schools.forEach(s => { schoolByCode[s.c] = s; });
+
+  const base = { school: { "211": 1 }, subj: {}, prov: {}, smin: "560", smax: "650", sort: "score+" };
+  base.subj[subjPick] = 1;
+  base.prov[provPick] = 1;
+  const list = run(fresh(base));
+  ok(list.length > 0, `T3 composite non-empty (subj=${subjPick}, prov=${provPick})`);
+  ok(list.every(g => {
+    const s = schoolByCode[g.s] || {};
+    return (s.t || []).indexOf("211") >= 0 && g.subj === subjPick && s.p === provPick &&
+      g.score >= 560 && g.score <= 650;
+  }), "T3 all rows satisfy composite conditions");
+  let asc = true;
+  for (let i = 1; i < list.length; i++) if (list[i].score < list[i - 1].score) { asc = false; break; }
+  ok(asc, "T3 score ascending under composite filters");
+
+  base.sort = "rank+";
+  const list2 = run(fresh(base));
+  let rankAsc = true;
+  for (let i = 1; i < list2.length; i++) {
+    const a = list2[i - 1].rank, b = list2[i].rank;
+    if (a != null && b != null && b < a) { rankAsc = false; break; }
+  }
+  ok(rankAsc, "T3 rank ascending under composite filters");
+}
+
+// ---- T4: 降序回归 ----
+console.log("T4: score- regression");
+{
+  const list = run(fresh({ sort: "score-" }));
+  ok(list.length > 0, "T4 non-empty");
+  let desc = true, prev = null;
+  for (const g of list) {
+    if (g.score == null) continue;
+    if (prev != null && g.score > prev) { desc = false; break; }
+    prev = g.score;
+  }
+  ok(desc, "T4 score descending");
+}
+
+console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} assertions passed, ${fail} failed`);
+process.exitCode = fail === 0 ? 0 : 1;
