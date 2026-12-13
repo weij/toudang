@@ -306,7 +306,9 @@
         var ms = majorsByGroup[key] || [];
         var rows = ms.map(function (m) {
           var nm = mark(m.n);
-          return "<tr><td>" + esc(m.mc) + "</td><td>" + nm + "</td><td>" + esc(m.plan) + "</td><td>" + esc(m.yr || "—") + "</td><td>" + (m.fee == null ? "—" : m.fee.toLocaleString() + "元") + "</td><td class='note' style='margin:0'>" + mark(m.note || "") + "</td></tr>";
+          // 非标学制徽章：≠4 年且有值才显示（1年预科/5年临床/8年9年本博连读），4 年为默认值不占位
+          var yrBadge = (m.yr && m.yr !== "4年") ? " <span class='badge'>" + esc(m.yr) + "</span>" : "";
+          return "<tr><td>" + esc(m.mc) + "</td><td>" + nm + yrBadge + "</td><td>" + esc(m.plan) + "</td><td>" + (m.fee == null ? "—" : m.fee.toLocaleString() + "元") + "</td><td class='note' style='margin:0'>" + mark(m.note || "") + "</td></tr>";
         }).join("");
         var notes = [];
         if (g.note) notes.push(g.note);
@@ -325,8 +327,8 @@
         }
         html.push("<tr class='subrow'><td colspan='8'><div class='majors'>" +
           revHtml +
-          "<table><thead><tr><th>代码</th><th>专业</th><th>计划</th><th>学制</th><th>学费</th><th>专业说明</th></tr></thead><tbody>" +
-          (rows || "<tr><td colspan='6'>无专业明细</td></tr>") +
+          "<table><thead><tr><th>代码</th><th>专业</th><th>计划</th><th>学费</th><th>专业说明</th></tr></thead><tbody>" +
+          (rows || "<tr><td colspan='5'>无专业明细</td></tr>") +
           "</tbody></table>" +
           (notes.length ? "<div class='note'>📌 " + esc(notes.join("；")) + "</div>" : "") +
           "<div style='margin-top:6px'><a href='javascript:void(0)' class='detail-link' data-c='" + g.s + "'>查看「" + esc(s.n) + "」院校详情 ›</a></div>" +

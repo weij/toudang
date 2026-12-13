@@ -207,10 +207,12 @@ td.rank, td.fee { font-variant-numeric: tabular-nums; }
   .filters #f-school, .filters #f-rev, .filters #f-gtag, .filters #f-subj, .filters #f-prov { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--s-3); min-width: 0; flex: none; }
   .filters #reset { grid-column: 1 / -1; justify-self: start; }
   .filters .fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #tableWrap > table thead th:nth-child(3), #tableWrap > table tbody td:nth-child(3), #tableWrap > table thead th:nth-child(4), #tableWrap > table tbody td:nth-child(4) { display: none; }
+  /* 列裁剪只命中主表直系链（> thead / > tbody > tr > td）：后代组合器会泄漏进专业详情子表，
+     把子表的列一并隐藏（2026-12-13 修复，计划列曾在手机端消失即此因） */
+  #tableWrap > table > thead th:nth-child(3), #tableWrap > table > tbody > tr > td:nth-child(3), #tableWrap > table > thead th:nth-child(4), #tableWrap > table > tbody > tr > td:nth-child(4) { display: none; }
 }
 @media (max-width: 430px) {
-  #tableWrap > table thead th:nth-child(7), #tableWrap > table tbody td:nth-child(7) { display: none; }
+  #tableWrap > table > thead th:nth-child(7), #tableWrap > table > tbody > tr > td:nth-child(7) { display: none; }
 }
 </style>
 </head>
