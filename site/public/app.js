@@ -30,6 +30,14 @@
     }
   });
   var topGtags = Object.keys(GTAG_MAP).sort(function (a, b) { return GTAG_MAP[b] - GTAG_MAP[a]; }).slice(0, 8);
+  var PLAIN_GTAG = "普通"; // 「普通（无特殊计划）」筛选项：只看 group_type_tags 为空的组
+  function isPlainGroup(g) {
+    var t = (g.tags || "").trim();
+    if (!t || t === "-") return true;
+    // 无任何有效标签（按 GTAG_MAP 同样规则拆分后全为空/"-"）也算普通
+    var toks = t.split(/[,，、]/).filter(function (x) { x = x.trim(); return x && x !== "-"; });
+    return toks.length === 0;
+  }
   var SUBJ_TAGS = ["不限", "化学", "生物学", "思想政治", "地理", "化学和生物学", "化学和地理", "生物学和思想政治"];
   var provSet = {};
   D.schools.forEach(function (s) { if (s.p) provSet[s.p] = 1; });
@@ -74,7 +82,10 @@
 
   checkbox("f-school", SCHOOL_TAGS, "school");
   checkbox("f-rev", REVIEW_TAGS, "rev");
-  checkbox("f-gtag", topGtags, "gtag", function (v) { return v + "(" + GTAG_MAP[v] + ")"; });
+  checkbox("f-gtag", [PLAIN_GTAG].concat(topGtags), "gtag", function (v) {
+    if (v === PLAIN_GTAG) return "普通（无特殊计划）";
+    return v + "(" + GTAG_MAP[v] + ")";
+  });
   checkbox("f-subj", SUBJ_TAGS, "subj");
   checkbox("f-prov", PROVS, "prov");
 
@@ -196,7 +207,10 @@
         });
         if (!ok) return false;
       }
-      if (gtagSel.length && !gtagSel.some(function (t) { return (g.tags || "").indexOf(t) >= 0; })) return false;
+      if (gtagSel.length && !gtagSel.some(function (t) {
+        if (t === PLAIN_GTAG) return isPlainGroup(g);
+        return (g.tags || "").indexOf(t) >= 0;
+      })) return false;
       if (revSel.length && !revSel.some(function (t) { return (s.rt || []).indexOf(t) >= 0; })) return false;
       if (subjSel.length && !subjSel.some(function (t) { return g.subj === t; })) return false;
       if (provSel.length && !provSel.some(function (p) { return s.p === p; })) return false;

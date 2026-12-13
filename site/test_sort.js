@@ -151,5 +151,44 @@ console.log("T4: score- regression");
   ok(desc, "T4 score descending");
 }
 
+// ---- T5: 「普通（无特殊计划）」组类型筛选 ----
+console.log("T5: plain-group (no special plan) gtag filter");
+{
+  const schoolByCode5 = {};
+  D.schools.forEach(s => { schoolByCode5[s.c] = s; });
+  const isPlain = g => {
+    const t = (g.tags || "").trim();
+    if (!t || t === "-") return true;
+    return t.split(/[,，、]/).filter(x => { x = x.trim(); return x && x !== "-"; }).length === 0;
+  };
+  const zxx = D.groups.find(g => (g.tags || "").indexOf("高校专项计划") >= 0);
+  ok(!!zxx, "T5 fixture: a 高校专项计划 group exists in data");
+  ok(D.groups.some(isPlain), "T5 fixture: plain groups exist in data");
+
+  // 985 + 普通：专项组被剔除，且结果全部为普通组
+  const list985Plain = run(fresh({ school: { "985": 1 }, gtag: { "普通": 1 }, sort: "score-" }));
+  ok(list985Plain.length > 0, "T5 985+plain non-empty");
+  ok(list985Plain.every(isPlain), "T5 985+plain: every row has empty effective tags");
+  if (zxx) {
+    const zxxSchool = zxx.s;
+    const zxxIs985 = ((schoolByCode5[zxxSchool] || {}).t || []).indexOf("985") >= 0;
+    if (zxxIs985) ok(!list985Plain.some(g => g.s === zxx.s && g.g === zxx.g),
+      "T5 985+plain excludes the specific 高校专项计划 group");
+  }
+
+  // 普通 + 中外合作办学 组合：两类都应出现，其他特殊类型不出现
+  const combo = run(fresh({ gtag: { "普通": 1, "中外合作办学": 1 }, sort: "score-" }));
+  ok(combo.length > 0, "T5 plain+中外 combo non-empty");
+  ok(combo.every(g => isPlain(g) || (g.tags || "").indexOf("中外合作") >= 0),
+    "T5 plain+中外: rows are plain or 中外合作 only");
+  ok(combo.some(isPlain), "T5 plain+中外 includes plain groups");
+
+  // 只勾高校专项计划：结果全部含该标签（现有包含语义不回归）
+  const onlyZxx = run(fresh({ gtag: { "高校专项计划": 1 } }));
+  ok(onlyZxx.length > 0, "T5 高校专项计划-only non-empty");
+  ok(onlyZxx.every(g => (g.tags || "").indexOf("高校专项计划") >= 0),
+    "T5 高校专项计划-only: every row tagged 高校专项计划");
+}
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} assertions passed, ${fail} failed`);
 process.exitCode = fail === 0 ? 0 : 1;
