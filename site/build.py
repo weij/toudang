@@ -10,10 +10,32 @@ from collections import defaultdict
 BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(BASE, "public")
 UPLOADS = "/Users/yinweijun/.trae-cn/attachments"
-SCHOOLS_CSV = os.path.join(UPLOADS, "8272d694-3311-4978-9f49-1c8c9946e023_schools.csv")
+SCHOOLS_CSV = "/Users/yinweijun/Code/toudang/sources/schools.csv"
 GROUPS_CSV = os.path.join(UPLOADS, "ec41940f-8e09-46e4-b663-338451ca91e6_groups.csv")
 MAJORS_CSV = os.path.join(UPLOADS, "73f32455-96f9-4186-ae4c-ef06d38814e9_majors.csv")
 MD_DIR = "/Users/yinweijun/Code/toudang/data/chsi_schools"
+INSIGHT_DIR = "/Users/yinweijun/Code/toudang/data/industry_insides"
+
+# 行业观察：文件名序号 -> 文末「查相关专业的投档线」预填搜索词
+# 改动前先核对：关键词必须在 majors.csv 专业名称里有命中（build 时会强校验）
+INSIGHT_KEYWORDS = {
+    "1": "飞行器",        # 低空经济
+    "2": "航天",          # 商业航天
+    "3": "生物工程",      # 生物制造
+    "4": "机器人",        # 具身智能
+    "5": "量子",          # 量子科技
+    "6": "生物医学工程",  # 脑机接口
+    "7": "通信工程",      # 6G
+    "8": "氢能",          # 氢能与核聚变能
+    "9": "车辆工程",      # 自动驾驶
+    "10": "人工智能",     # 人工智能
+    "11": "物联网",       # 物联网
+    "12": "储能",         # 储能
+    "13": "药学",         # 生物医药
+    "14": "电子科学与技术",  # 柔性电子
+    "15": "测控技术与仪器",  # 光刻机（光学工程专业招生目录未收录，用稿内对口仪器类）
+    "16": "微电子",       # 半导体
+}
 
 # 详情页保留的章节（其余章节噪音较大或时效性差）
 KEEP_SECTIONS = [
@@ -104,6 +126,96 @@ def md_to_html(text):
             out.append("<p>" + inline_md(st) + "</p>")
     flush()
     return "\n".join(out)
+
+
+def insight_inline(s):
+    s = esc(s)
+    s = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", s)
+    # 目录锚点链接（#开头）不带 target=_blank，外部链接才新开页
+    s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", lambda m: '<a href="%s"%s>%s</a>' % (
+        m.group(2), "" if m.group(2).startswith("#") else ' target="_blank" rel="noopener"', m.group(1)), s)
+    return s
+
+
+def insight_md_to_html(text):
+    """行业观察稿件渲染：支持 h1-h4、表格、有序/无序列表、加粗、链接。"""
+    out, ul, ol, table = [], [], [], []
+
+    def flush_lists():
+        if ul:
+            out.append("<ul>" + "".join("<li>" + i + "</li>" for i in ul) + "</ul>")
+            ul.clear()
+        if ol:
+            out.append("<ol>" + "".join("<li>" + i + "</li>" for i in ol) + "</ol>")
+            ol.clear()
+
+    def flush_table():
+        if not table:
+            return
+        rows = [r for r in table if not re.match(r"^[\s|:\-]+$", r)]
+        cells = lambda r: [c.strip() for c in r.strip().strip("|").split("|")]
+        th = "".join("<th>" + insight_inline(c) + "</th>" for c in cells(rows[0]))
+        tb = "".join("<tr>" + "".join("<td>" + insight_inline(c) + "</td>" for c in cells(r)) + "</tr>"
+                     for r in rows[1:])
+        out.append('<div class="tbl"><table><thead><tr>' + th + "</tr></thead><tbody>"
+                   + tb + "</tbody></table></div>")
+        table.clear()
+
+    for raw in text.splitlines():
+        st = raw.strip()
+        if st.startswith("|"):
+            flush_lists()
+            table.append(st)
+            continue
+        flush_table()
+        if not st:
+            flush_lists()
+            continue
+        if st.startswith("## "):
+            flush_lists()
+            t = st[3:].strip()
+            out.append('<h2 id="%s">%s</h2>' % (t, insight_inline(t)))
+        elif st.startswith("### "):
+            flush_lists()
+            out.append("<h3>" + insight_inline(st[4:]) + "</h3>")
+        elif st.startswith("#### "):
+            flush_lists()
+            out.append("<h4>" + insight_inline(st[5:]) + "</h4>")
+        elif st.startswith("- "):
+            if ol:
+                flush_lists()
+            ul.append(insight_inline(st[2:]))
+        elif re.match(r"^\d+[.、]\s*", st):
+            if ul:
+                flush_lists()
+            ol.append(insight_inline(re.sub(r"^\d+[.、]\s*", "", st)))
+        else:
+            flush_lists()
+            out.append("<p>" + insight_inline(st) + "</p>")
+    flush_table()
+    flush_lists()
+    return "\n".join(out)
+
+
+def parse_insight(text):
+    """取头部元信息（标题/副题/日期/受众行），正文从第一个 ## 开始。"""
+    title = sub = date = aud = ""
+    body_start = len(text.splitlines())
+    for i, ln in enumerate(text.splitlines()):
+        st = ln.strip()
+        if st.startswith("## "):
+            body_start = i
+            break
+        if st.startswith("# ") and not title:
+            title = st[2:].strip()
+        elif st.startswith("**") and st.endswith("**") and len(st) > 4 and not sub:
+            sub = st[2:-2].strip()
+        elif re.match(r"^\d{4}\s*年", st):
+            date = st
+        elif st.startswith("写给"):
+            aud = st
+    body = "\n".join(text.splitlines()[body_start:])
+    return title, sub, date, aud, body
 
 
 def main():
@@ -291,8 +403,38 @@ def main():
             json.dump(chunk, f, ensure_ascii=False, separators=(",", ":"))
             f.write(";")
 
-    print("schools=%d groups=%d majors=%d detail_chunks=%d review_schools=%d unresolved_md=%s" % (
-        len(school_list), len(group_list), len(data["majors"]), len(detail_chunks), rev_count, unresolved or 0))
+    # ---- 行业观察 ----
+    insights = []
+    if os.path.isdir(INSIGHT_DIR):
+        ins_files = sorted(
+            (f for f in os.listdir(INSIGHT_DIR) if f.endswith(".md")),
+            key=lambda f: int(f.split(".", 1)[0]))
+        major_names = " ".join(m["n"] for m in data["majors"])
+        for fn in ins_files:
+            text = open(os.path.join(INSIGHT_DIR, fn), encoding="utf-8").read()
+            title, sub, date, aud, body = parse_insight(text)
+            num = fn.split(".", 1)[0]
+            kw = INSIGHT_KEYWORDS.get(num)
+            if not kw:
+                raise SystemExit("insights: 文件 %s 未配置搜索关键词（INSIGHT_KEYWORDS）" % fn)
+            if kw not in major_names:
+                raise SystemExit("insights: 关键词「%s」（%s）在专业数据中无命中，文末跳转会查不到结果" % (kw, fn))
+            insights.append({
+                "id": int(num), "title": title, "sub": sub,
+                "date": date, "aud": aud, "kw": kw,
+                "html": insight_md_to_html(body),
+            })
+    else:
+        print("warning: 行业观察目录不存在，跳过 insights 打包")
+
+    with open(os.path.join(OUT, "insights.js"), "w", encoding="utf-8") as f:
+        f.write("window.SITE_INSIGHTS=")
+        json.dump(insights, f, ensure_ascii=False, separators=(",", ":"))
+        f.write(";")
+
+    print("schools=%d groups=%d majors=%d detail_chunks=%d review_schools=%d unresolved_md=%s insights=%d" % (
+        len(school_list), len(group_list), len(data["majors"]), len(detail_chunks), rev_count,
+        unresolved or 0, len(insights)))
     for fn in sorted(os.listdir(OUT)):
         print("%s %.1f KB" % (fn, os.path.getsize(os.path.join(OUT, fn)) / 1024))
 
