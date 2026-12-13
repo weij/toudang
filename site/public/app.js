@@ -41,6 +41,18 @@
     sort: "score-", open: {}, page: 1
   };
 
+  // 从 URL 预填搜索词（行业观察文章文末跳转：index.html?q=关键词#tool）
+  try {
+    if (typeof location !== "undefined" && location.search) {
+      var pre = new URLSearchParams(location.search).get("q");
+      if (pre) {
+        pre = pre.trim();
+        var qEl = document.getElementById("q");
+        if (pre && qEl) { qEl.value = pre; state.q = pre; }
+      }
+    }
+  } catch (e) { }
+
   // ---------- 渲染筛选区 ----------
   function checkbox(container, list, key, labelFn) {
     var box = document.getElementById(container);
@@ -405,6 +417,7 @@
   }
 
   render();
+  if (state.q) scrollResults();
 
   // 工具区补齐到整屏：让后面的 section 从整屏行开始（结果表高度随数据变化）
   function alignTool() {

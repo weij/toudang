@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software" data-radius="soft" data-buttons="tonal" data-ground="sky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>行业观察 · 热门行业的选专业指南 — 广东投档指南</title>
+<meta name="description" content="16 个热门行业的科普与选专业指南：低空经济、商业航天、人工智能、半导体等，讲清行业机会、对口专业与风险，帮广东家长和孩子把专业报明白。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="行业观察 · 热门行业的选专业指南 — 广东投档指南">
+<meta property="og:description" content="16 个热门行业的科普与选专业指南：讲清行业机会、对口专业与风险。">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eef0f3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<style>
+:root {
+  --p-bg: #eef0f3; --p-surface: #e2e5ea; --p-ink: #0b0c0e; --p-muted: #5d6470;
+  --p-accent: #1f2de6; --p-accent-ink: #ffffff; --p-action: #1f2de6; --p-action-ink: #ffffff;
+  --p-inv-bg: #0b0c0e; --p-inv-surface: #17181a; --p-inv-ink: #eef0f3; --p-inv-muted: #8e8f92;
+  --p-inv-accent: #eef0f3; --p-inv-accent-ink: #0b0c0e; --p-inv-action: #eef0f3; --p-inv-action-ink: #0b0c0e;
+  --font-display: "Host Grotesk", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-text: "Host Grotesk", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+/* ==== 行业观察页自有样式，全部取自 system token ==== */
+/* kit 的 main > :is(section, .section) 因 :is() 取 .section 类特异性为 (0,1,1)，
+   用 id 选择器 (1,0,1) 才能压过它的 100svh 固定高度——文章正文远超一屏，
+   否则溢出内容会叠在后面的 footer 上 */
+main > #list, main > #reader { height: auto; min-height: 0; }
+.page-head { padding: var(--s-8) 0 var(--s-6); }
+.page-head h1 { margin: 0 0 var(--s-3); }
+.page-head .lede { color: var(--muted); max-width: 560px; margin: 0; line-height: 1.7; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s-4); padding-bottom: var(--s-9); }
+.card { display: flex; flex-direction: column; gap: var(--s-2); background: var(--surface); border-radius: var(--r-lg); padding: var(--s-5); text-decoration: none; color: var(--ink); border: 1px solid color-mix(in oklab, var(--ink) 8%, transparent); transition: transform .15s ease, border-color .15s ease; }
+.card:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--accent) 40%, transparent); }
+.card h3 { margin: 0; font-size: 18px; line-height: 1.4; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; flex: 1; }
+.card__kw { align-self: flex-start; font-size: 12px; padding: 2px 10px; border-radius: 999px; background: color-mix(in oklab, var(--accent) 12%, transparent); color: var(--accent); }
+.card__meta { font-size: 12px; color: var(--muted); }
+
+.reader { max-width: 760px; margin: 0 auto; padding: var(--s-7) 0 var(--s-9); }
+.reader__back { display: inline-block; margin-bottom: var(--s-5); color: var(--muted); text-decoration: none; font-size: 14px; }
+.reader__back:hover { color: var(--ink); }
+.reader__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); color: var(--muted); font-size: 13px; margin: var(--s-3) 0 0; }
+.reader__sub { color: var(--muted); font-size: 18px; line-height: 1.6; margin: var(--s-2) 0 0; }
+.chip { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: color-mix(in oklab, var(--accent) 12%, transparent); color: var(--accent); }
+
+.article { margin-top: var(--s-6); border-top: 1px solid color-mix(in oklab, var(--ink) 10%, transparent); padding-top: var(--s-5); }
+.article h2 { font-size: 24px; margin: var(--s-7) 0 var(--s-3); letter-spacing: -0.02em; scroll-margin-top: calc(var(--nav, 72px) + 12px); }
+.article h3 { font-size: 18px; margin: var(--s-6) 0 var(--s-2); }
+.article h4 { font-size: 15px; margin: var(--s-4) 0 var(--s-2); }
+.article p { line-height: 1.9; margin: 0 0 var(--s-4); font-size: 15px; }
+.article ul, .article ol { line-height: 1.9; margin: 0 0 var(--s-4); padding-left: 1.5em; font-size: 15px; }
+.article li { margin-bottom: var(--s-1); }
+.article a { color: var(--accent); }
+.article .tbl { overflow-x: auto; margin: 0 0 var(--s-4); }
+.article table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.6; }
+.article th, .article td { text-align: left; vertical-align: top; padding: var(--s-2) var(--s-3); border-bottom: 1px solid color-mix(in oklab, var(--ink) 10%, transparent); }
+.article th { font-weight: 600; background: color-mix(in oklab, var(--ink) 4%, transparent); }
+.article-cta { margin-top: var(--s-7); border-top: 1px solid color-mix(in oklab, var(--ink) 10%, transparent); padding-top: var(--s-5); display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+.article-cta span { color: var(--muted); font-size: 14px; }
+
+.footer--dark { background: var(--p-inv-bg); color: var(--p-inv-ink); padding: var(--s-7) 0; }
+.footer__legal { display: flex; flex-wrap: wrap; gap: var(--s-3); justify-content: space-between; color: var(--p-inv-muted); font-size: 13px; margin-top: var(--s-6); }
+.footer__legal a { color: var(--p-inv-ink); }
+@media (max-width: 640px) {
+  .page-head { padding: var(--s-6) 0 var(--s-5); }
+  .article h2 { font-size: 21px; }
+  .article p, .article ul, .article ol { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#cards">跳到指南列表</a>
+    <a class="nav__logo" href="index.html#top"><span class="mark mark--initial" aria-hidden="true">投</span>投档指南</a>
+    <nav class="nav__links" aria-label="主导航">
+      <div class="nav__item"><a class="nav__link" href="index.html#tool">查询</a></div>
+      <div class="nav__item"><a class="nav__link" href="insights.html" aria-current="page">行业观察</a></div>
+      <div class="nav__item"><a class="nav__link" href="index.html#about">数据说明</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="index.html#tool">开始查询</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="菜单"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- 列表视图 -->
+  <section id="list">
+    <div class="wrap">
+      <div class="page-head">
+        <h1>行业观察</h1>
+        <p class="lede">16 个热门行业的科普与选专业指南：行业机会在哪、对口专业是什么、有哪些坑。读完全篇，文末可一键查相关专业的投档线。</p>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <!-- 文章视图 -->
+  <section id="reader" hidden>
+    <div class="wrap">
+      <div class="reader">
+        <a class="reader__back" href="insights.html">← 全部指南</a>
+        <h1 id="artTitle"></h1>
+        <p class="reader__sub" id="artSub"></p>
+        <div class="reader__meta"><span id="artDate"></span><span id="artAud"></span><span class="chip" id="artKw"></span></div>
+        <div class="article" id="artBody"></div>
+        <div class="article-cta">
+          <a class="btn btn--primary" id="artCta" href="index.html#tool">查相关专业的投档线 ›</a>
+          <span>带着专业关键词回到查询工具，按投档线、位次逐行核对。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer--dark">
+  <div class="wrap">
+    <div class="footer__legal">
+      <span>© 2026 字节前行(深圳)科技有限公司 保留所有权利</span>
+      <span><a href="index.html#tool">投档查询</a> · <a href="index.html#about">数据说明</a> · 仅供志愿填报参考</span>
+    </div>
+  </div>
+</footer>
+
+<script src="insights.js"></script>
+<script>
+(function () {
+  var A = window.SITE_INSIGHTS || [];
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  var cardsEl = document.getElementById("cards");
+  cardsEl.innerHTML = A.map(function (a) {
+    return '<a class="card" href="#/' + a.id + '">' +
+      '<span class="card__kw">' + esc(a.kw) + '</span>' +
+      '<h3>' + esc(a.title) + '</h3>' +
+      '<p>' + esc(a.sub) + '</p>' +
+      '<span class="card__meta">' + esc(a.date) + ' · 阅读 ›</span>' +
+      '</a>';
+  }).join("");
+
+  var listEl = document.getElementById("list");
+  var readerEl = document.getElementById("reader");
+
+  function route() {
+    var m = /^#\/(\d+)$/.exec(location.hash || "");
+    var a = null;
+    if (m) {
+      for (var i = 0; i < A.length; i++) { if (String(A[i].id) === m[1]) { a = A[i]; break; } }
+    }
+    if (a) {
+      document.title = a.title + " · 行业观察 — 广东投档指南";
+      document.getElementById("artTitle").textContent = a.title;
+      document.getElementById("artSub").textContent = a.sub || "";
+      document.getElementById("artDate").textContent = a.date || "";
+      document.getElementById("artAud").textContent = a.aud || "";
+      document.getElementById("artKw").textContent = "关键词：" + a.kw;
+      document.getElementById("artCta").href = "index.html?q=" + encodeURIComponent(a.kw) + "#tool";
+      document.getElementById("artBody").innerHTML = a.html;
+      listEl.hidden = true;
+      readerEl.hidden = false;
+      window.scrollTo(0, 0);
+    } else {
+      document.title = "行业观察 · 热门行业的选专业指南 — 广东投档指南";
+      listEl.hidden = false;
+      readerEl.hidden = true;
+    }
+  }
+  if (typeof window.addEventListener === "function") window.addEventListener("hashchange", route);
+  // 正文内锚点（目录 -> 章节标题）：location.hash 已被文章路由 #/N 占用，
+  // 放行原生锚点跳转会顶掉路由 hash 触发 hashchange 弹回列表页。
+  // 拦截后改为页内平滑滚动，不改 hash；标题的 scroll-margin-top 避开固定导航。
+  readerEl.addEventListener("click", function (ev) {
+    var t = ev.target;
+    var a = t && t.closest ? t.closest('#artBody a[href^="#"]') : null;
+    if (!a) return;
+    var h = a.getAttribute("href").slice(1);
+    var el = document.getElementById(h) || document.querySelector('#artBody h2[id="' + CSS.escape(h) + '"]');
+    if (!el) return;
+    ev.preventDefault();
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  route();
+})();
+</script>
+<script type="module" src="assets/system.js"></script>
+</body>
+</html>

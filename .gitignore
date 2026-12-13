@@ -1,6 +1,11 @@
- .DS_Store
+data/.DS_Store
+.DS_Store
 __pycache__/
 *.pyc
+
+# 临时产物：截图缓存与预览分享包
+.screenshots/
+.trae-html-share-packages/
 
 # 抖音流水线：密钥、虚拟环境与工作产物不入库
 douyin/.env
