@@ -70,6 +70,8 @@
       var cb = document.createElement("input");
       cb.type = "checkbox";
       cb.checked = !!state[key][v];
+      cb.setAttribute("data-key", key);
+      cb.setAttribute("data-val", v);
       cb.onchange = function () {
         if (cb.checked) state[key][v] = 1; else delete state[key][v];
         render();
@@ -78,6 +80,17 @@
       lab.appendChild(document.createTextNode(" " + (labelFn ? labelFn(v) : v)));
       box.appendChild(lab);
     });
+  }
+
+  // 程序化改 state（重置/分组清空）后把复选框视觉同步回 state，
+  // 否则勾选标记残留，用户看到的筛选状态与实际过滤结果不一致
+  function syncFilters() {
+    Array.prototype.forEach.call(
+      document.querySelectorAll('.filters input[type=checkbox][data-key]'),
+      function (cb) {
+        cb.checked = !!state[cb.getAttribute("data-key")][cb.getAttribute("data-val")];
+      }
+    );
   }
 
   checkbox("f-school", SCHOOL_TAGS, "school");
@@ -101,6 +114,7 @@
     ["smin", "smax", "rmin", "rmax", "fmin", "fmax"].forEach(function (id) { document.getElementById(id).value = ""; });
     document.getElementById("q").value = "";
     render();
+    scrollResults();
   };
 
   // ---------- 移动端筛选抽屉 ----------
@@ -290,6 +304,7 @@
   var PER_PAGE = 100;
 
   function render() {
+    syncFilters();
     var list = filtered();
     var pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
     if (state.page > pages) state.page = pages;
