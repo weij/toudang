@@ -231,6 +231,11 @@
     list.sort(function (a, b) {
       var x = a[key], y = b[key];
       if (key === "plan") { x = Number(a.plan) || 0; y = Number(b.plan) || 0; }
+      if (key === "baoyan") {
+        var sa = schoolByCode[a.s], sb = schoolByCode[b.s];
+        x = sa && sa.by ? sa.by.p : null;
+        y = sb && sb.by ? sb.by.p : null;
+      }
       if (typeof x === "string") {
         var cmp = desc ? (y || "").localeCompare(x || "", "zh") : (x || "").localeCompare(y || "", "zh");
         return cmp !== 0 ? cmp : rankCmp(a, b);
@@ -268,10 +273,19 @@
   function schoolBadges(s) {
     var h = "";
     (s.t || []).forEach(function (t) { h += "<span class='badge'>" + t + "</span>"; });
+    if (s.by) h += "<span class='badge by'>保研 " + esc(s.by.d) + "</span>";
     (s.rt || []).forEach(function (t) { h += "<span class='badge rec'>🎓" + t + "</span>"; });
     return h;
   }
   function fmtFee(v) { return v == null ? "—" : v.toLocaleString() + "元"; }
+  function baoyanBlock(s) {
+    if (!s || !s.by) return "";
+    var b = s.by;
+    return "<div class='by-block'><div class='by-head'><b>保研率</b><span class='badge by'>档位 " + esc(b.d) + "</span></div>" +
+      "<div class='by-row'><span>" + esc(b.y) + " · " + esc(b.r) + "</span>" +
+      (b.n ? "<span>备注：" + esc(b.n) + "</span>" : "") + "</div>" +
+      "<div class='by-src'>定义：推荐免试研究生（推免）指标 ÷ 本届本科毕业生人数 · 数据来源：鲸鱼数据库</div></div>";
+  }
 
   var PER_PAGE = 100;
 
@@ -341,6 +355,7 @@
         }
         html.push("<tr class='subrow'><td colspan='8'><div class='majors'>" +
           revHtml +
+          baoyanBlock(s) +
           "<table><thead><tr><th>代码</th><th>专业</th><th>计划</th><th>学费</th><th>专业说明</th></tr></thead><tbody>" +
           (rows || "<tr><td colspan='5'>无专业明细</td></tr>") +
           "</tbody></table>" +

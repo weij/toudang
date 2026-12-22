@@ -62,15 +62,18 @@ console.log("T1: score range 600-630 + sort score+");
   ok(groupFail.length === 0, "T1 same-score groups ranked ascending " + groupFail.slice(0, 3));
 }
 
-// ---- T2: 七种排序独立验证 ----
+// ---- T2: 各排序项独立验证 ----
 console.log("T2: each sort option standalone");
+const schoolByCode0 = {};
+D.schools.forEach(s => { schoolByCode0[s.c] = s; });
 const KEYFN = {
   score: g => num(g.score),
   rank: g => num(g.rank),
   plan: g => num(g.plan) || 0,
-  fee: g => num(g.fee)
+  fee: g => num(g.fee),
+  baoyan: g => { const s = schoolByCode0[g.s]; return s && s.by ? s.by.p : null; }
 };
-for (const sort of ["score+", "score-", "rank+", "rank-", "plan-", "fee+", "fee-"]) {
+for (const sort of ["score+", "score-", "rank+", "rank-", "plan-", "fee+", "fee-", "baoyan+", "baoyan-"]) {
   const m = /^([a-z]+)([+-]?)$/.exec(sort);
   const key = m[1], asc = m[2] === "+";
   const f = KEYFN[key];
@@ -188,6 +191,27 @@ console.log("T5: plain-group (no special plan) gtag filter");
   ok(onlyZxx.length > 0, "T5 高校专项计划-only non-empty");
   ok(onlyZxx.every(g => (g.tags || "").indexOf("高校专项计划") >= 0),
     "T5 高校专项计划-only: every row tagged 高校专项计划");
+}
+
+// ---- T6: 保研率徽章数据与排序 ----
+console.log("T6: baoyan rate data + sort");
+{
+  const withBy = D.schools.filter(s => s.by);
+  ok(withBy.length > 0, "T6 fixture: schools with baoyan data exist");
+  ok(withBy.every(s => s.by.y && s.by.d && s.by.r && typeof s.by.p === "number"),
+    "T6 every by record has y/p/r/d");
+  const list = run(fresh({ sort: "baoyan-" }));
+  let prev = null, descOk = true, nullSeen = false, nullOk = true;
+  for (const g of list) {
+    const s = schoolByCode0[g.s];
+    const v = s && s.by ? s.by.p : null;
+    if (v == null) { nullSeen = true; continue; }
+    if (nullSeen) nullOk = false;
+    if (prev != null && v > prev) descOk = false;
+    prev = v;
+  }
+  ok(descOk, "T6 baoyan- descending");
+  ok(nullOk, "T6 schools without baoyan data sort last");
 }
 
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} assertions passed, ${fail} failed`);
