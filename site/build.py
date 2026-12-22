@@ -15,6 +15,7 @@ GROUPS_CSV = os.path.join(UPLOADS, "ec41940f-8e09-46e4-b663-338451ca91e6_groups.
 MAJORS_CSV = os.path.join(UPLOADS, "73f32455-96f9-4186-ae4c-ef06d38814e9_majors.csv")
 MD_DIR = "/Users/yinweijun/Code/toudang/data/chsi_schools"
 INSIGHT_DIR = "/Users/yinweijun/Code/toudang/data/industry_insides"
+BAOYAN_CSV = "/Users/yinweijun/Code/toudang/sources/baoyan_rate.csv"
 
 # 行业观察：文件名序号 -> 文末「查相关专业的投档线」预填搜索词
 # 改动前先核对：关键词必须在 majors.csv 专业名称里有命中（build 时会强校验）
@@ -46,7 +47,7 @@ KEEP_SECTIONS = [
 
 
 def read_csv(path):
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8-sig") as f:
         return list(csv.DictReader(f))
 
 
@@ -383,6 +384,39 @@ def main():
                 s["reviews"] = rv
                 rev_count += 1
 
+    # 保研率（院校级，来源：鲸鱼数据库）：只认显式 school_code，空 code 行跳过
+    baoyan_count = 0
+    baoyan_skipped = []
+    seen_by_codes = set()
+    if not os.path.exists(BAOYAN_CSV):
+        raise SystemExit("baoyan: 缺少数据文件 %s" % BAOYAN_CSV)
+    for r in read_csv(BAOYAN_CSV):
+        code = (r.get("school_code") or "").strip()
+        if not code:
+            baoyan_skipped.append(r.get("院校名称") or "")
+            continue
+        if code in seen_by_codes:
+            raise SystemExit("baoyan: school_code 重复 %s（%s）" % (code, r.get("院校名称", "")))
+        if code not in school_by_code:
+            raise SystemExit("baoyan: school_code %s（%s）在 schools.csv 中不存在" % (code, r.get("院校名称", "")))
+        raw = (r.get("保研率") or "").strip()
+        m = re.match(r"^约?\s*(\d+(?:\.\d+)?)\s*%$", raw)
+        if not m:
+            raise SystemExit("baoyan: 保研率无法解析 %r（%s）" % (raw, r.get("院校名称", "")))
+        tier = (r.get("保研率档位") or "").strip()
+        if not tier:
+            raise SystemExit("baoyan: 保研率档位为空（%s）" % r.get("院校名称", ""))
+        rec = {"y": (r.get("年份") or "").strip(), "p": float(m.group(1)), "r": raw, "d": tier}
+        note = (r.get("备注") or "").strip()
+        if note:
+            rec["n"] = note
+        school_by_code[code]["by"] = rec
+        seen_by_codes.add(code)
+        baoyan_count += 1
+    if baoyan_skipped:
+        print("warning: baoyan 跳过 %d 行（空 school_code，不在本站院校库）：%s" % (
+            len(baoyan_skipped), "、".join(baoyan_skipped)))
+
     data = {
         "meta": {"generated": "2026-12-06", "province_hint": "普通类本科批投档数据"},
         "schools": school_list,
@@ -432,9 +466,9 @@ def main():
         json.dump(insights, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";")
 
-    print("schools=%d groups=%d majors=%d detail_chunks=%d review_schools=%d unresolved_md=%s insights=%d" % (
+    print("schools=%d groups=%d majors=%d detail_chunks=%d review_schools=%d baoyan=%d baoyan_skipped=%d unresolved_md=%s insights=%d" % (
         len(school_list), len(group_list), len(data["majors"]), len(detail_chunks), rev_count,
-        unresolved or 0, len(insights)))
+        baoyan_count, len(baoyan_skipped), unresolved or 0, len(insights)))
     for fn in sorted(os.listdir(OUT)):
         print("%s %.1f KB" % (fn, os.path.getsize(os.path.join(OUT, fn)) / 1024))
 

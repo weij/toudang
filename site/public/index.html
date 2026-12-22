@@ -124,6 +124,12 @@ tr.grow:focus-visible { outline: 2px solid var(--p-action); outline-offset: -2px
 td.rank, td.fee { font-variant-numeric: tabular-nums; }
 .empty { padding: var(--s-8); text-align: center; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); }
 .detail-link { color: var(--p-action); font-weight: 500; }
+/* 保研率块（专业组展开区，紧跟小金点评，数据来源：鲸鱼数据库 2027 届） */
+.by-block { margin: 0 0 var(--s-4); padding: var(--s-3) var(--s-4); background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); font-size: 13px; line-height: 1.7; }
+.by-block .by-head { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; font-size: 14px; }
+.by-block .by-head .badge { margin-left: 0; }
+.by-block .by-row span { margin-right: var(--s-3); }
+.by-src { color: var(--muted); font-size: 12px; }
 
 /* 院校详情弹窗 */
 .modal-mask { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: none; z-index: 70; overflow: auto; padding: 30px 10px; }
@@ -308,6 +314,8 @@ td.rank, td.fee { font-variant-numeric: tabular-nums; }
               <option value="plan-">计划数 多→少</option>
               <option value="fee+">学费 低→高</option>
               <option value="fee-">学费 高→低</option>
+              <option value="baoyan-">保研率 高→低</option>
+              <option value="baoyan+">保研率 低→高</option>
             </select>
           </div>
         </div>
@@ -355,7 +363,7 @@ td.rank, td.fee { font-variant-numeric: tabular-nums; }
         <div class="span-6 stack-5">
           <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">投</span>投档指南</a>
           <p class="footer__lede">面向广东高考家长的投档查询工具。数据仅供参考，请以广东省教育考试院及高校官方发布为准。</p>
-          <p class="footer__note">收录范围：2026 年普通类本科批投档情况（1057 所院校、4250 个专业组、16215 个专业），位次均为广东省排位。数据整理自阳光高考平台及招生目录，日期 2026-12；专业计划与学费以院校招生简章为准。</p>
+          <p class="footer__note">收录范围：2026 年普通类本科批投档情况（1057 所院校、4250 个专业组、16215 个专业），位次均为广东省排位。数据整理自阳光高考平台及招生目录，日期 2026-12；专业计划与学费以院校招生简章为准。保研率数据来源：鲸鱼数据库（2027届）。</p>
         </div>
         <div class="span-3 start-7 footer__col">
           <h3>数据</h3>
